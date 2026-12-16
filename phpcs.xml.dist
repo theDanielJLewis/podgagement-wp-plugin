@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<ruleset name="Podgagement">
+	<file>podgagement.php</file>
+	<file>uninstall.php</file>
+	<file>includes</file>
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+	<config name="testVersion" value="7.4-"/>
+	<config name="minimum_wp_version" value="6.6"/>
+	<rule ref="WordPress">
+		<!-- Short route and option lists read better on one line. -->
+		<exclude name="WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound"/>
+		<exclude name="PEAR.Functions.FunctionCallSignature"/>
+	</rule>
+	<rule ref="Generic.Files.OneObjectStructurePerFile.MultipleFound">
+		<!-- The two sidebar widgets share a small base class. -->
+		<exclude-pattern>includes/class-sidebar-widgets.php</exclude-pattern>
+	</rule>
+	<rule ref="PHPCompatibilityWP"/>
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="podgagement"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

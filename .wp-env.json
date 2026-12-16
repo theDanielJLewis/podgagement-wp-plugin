@@ -1,0 +1,19 @@
+{
+	"core": null,
+	"testsEnvironment": false,
+	"port": 8897,
+	"mappings": {
+		"wp-content/plugins/podgagement": ".",
+		"wp-content/mu-plugins": "./tests/mu-plugins"
+	},
+	"plugins": [ "https://downloads.wordpress.org/plugin/plugin-check.zip" ],
+	"config": {
+		"WP_DEBUG": true,
+		"WP_DEBUG_LOG": true,
+		"WP_DEBUG_DISPLAY": false,
+		"SCRIPT_DEBUG": false
+	},
+	"lifecycleScripts": {
+		"afterStart": "wp-env run wordpress sudo sh wp-content/plugins/podgagement/tests/allow-large-cookies.sh"
+	}
+}

@@ -1,0 +1,65 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "podgagement/rating",
+	"version": "1.0.0",
+	"title": "Podcast rating",
+	"category": "podgagement",
+	"description": "Show your podcast’s average rating and how many ratings it has.",
+	"keywords": [
+		"podcast",
+		"stars",
+		"social proof",
+		"podgagement"
+	],
+	"textdomain": "podgagement",
+	"attributes": {
+		"podcastId": {
+			"type": "string",
+			"default": ""
+		},
+		"showStars": {
+			"type": "boolean",
+			"default": true
+		},
+		"showCount": {
+			"type": "boolean",
+			"default": true
+		},
+		"showCountries": {
+			"type": "boolean",
+			"default": false
+		},
+		"isExample": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"isExample": true
+		}
+	},
+	"supports": {
+		"align": true,
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true,
+			"__experimentalFontFamily": true,
+			"textAlign": true
+		}
+	},
+	"editorScript": "podgagement-editor",
+	"style": "podgagement",
+	"editorStyle": "podgagement-pictures"
+}

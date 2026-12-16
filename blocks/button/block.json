@@ -1,0 +1,76 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "podgagement/button",
+	"version": "1.0.0",
+	"title": "Podcast button",
+	"category": "podgagement",
+	"description": "Link to your Love, Follow, Feedback, or Sponsor page. Rating and feedback can open in a popup.",
+	"keywords": [
+		"podcast",
+		"rate",
+		"follow",
+		"feedback",
+		"podgagement"
+	],
+	"textdomain": "podgagement",
+	"attributes": {
+		"podcastId": {
+			"type": "string",
+			"default": ""
+		},
+		"page": {
+			"type": "string",
+			"default": "love"
+		},
+		"label": {
+			"type": "string",
+			"default": ""
+		},
+		"popup": {
+			"type": "boolean",
+			"default": true
+		},
+		"isExample": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"isExample": true
+		}
+	},
+	"supports": {
+		"align": [
+			"left",
+			"center",
+			"right"
+		],
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"gradients": true
+		},
+		"spacing": {
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true,
+			"__experimentalFontFamily": true
+		},
+		"__experimentalBorder": {
+			"radius": true,
+			"color": true,
+			"width": true,
+			"style": true
+		}
+	},
+	"editorScript": "podgagement-editor",
+	"editorStyle": [
+		"podgagement",
+		"podgagement-pictures"
+	]
+}
