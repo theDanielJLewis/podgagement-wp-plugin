@@ -1,5 +1,5 @@
 === Podgagement ===
-Contributors: podgagement
+Contributors: podgagement, djosephdesign
 Tags: podcast, reviews, ratings, testimonials, feedback
 Requires at least: 6.6
 Tested up to: 7.2
@@ -12,7 +12,7 @@ Show your podcast's ratings, reviews, rankings, and feedback forms from Podgagem
 
 == Description ==
 
-Connect your site to your [Podgagement](https://podgagement.com) account, then put your podcast's ratings and reviews where your visitors will see them. The plugin adds Podgagement's widget code for you, so there is nothing to paste into your theme.
+Connect your site to your [Podgagement](https://podgagement.com) account, then put your podcast's ratings, reviews, and rankings where your visitors will see them. The plugin adds Podgagement's widget code for you, so there is nothing to paste into your theme.
 
 = What you can add =
 
