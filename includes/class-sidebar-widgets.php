@@ -174,7 +174,7 @@ class Saved_Widget extends Sidebar_Widget {
 			echo '<p>' . esc_html__( 'There are no widgets yet. Make one in Podgagement, then open this again.', 'podgagement' ) . '</p>';
 			return '';
 		}
-		printf( '<fieldset class="podgagement-picker"><legend>%s</legend><div class="podgagement-picker__choices">', esc_html__( 'Choose a widget', 'podgagement' ) );
+		printf( '<fieldset class="podgagement-widget-picker"><legend>%s</legend><div class="podgagement-widget-picker__choices">', esc_html__( 'Choose a widget', 'podgagement' ) );
 		foreach ( $widgets as $id => $widget ) {
 			printf(
 				'<label class="podgagement-choice"><input type="radio" name="%1$s" value="%2$s"%3$s><img class="podgagement-picture" src="%4$s" alt="" width="144" height="96"><span class="podgagement-choice__name">%5$s</span><span class="podgagement-choice__kind">%6$s</span></label>',

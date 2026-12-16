@@ -1,5 +1,5 @@
 import apiFetch from '@wordpress/api-fetch';
-import { useEffect, useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { addQueryArgs } from '@wordpress/url';
 
@@ -14,30 +14,48 @@ export function api( path, query, options = {} ) {
 }
 
 /**
- * Loads something and reloads it when the path or query changes.
+ * Loads something and reloads it when the path or query changes. Only the
+ * newest request counts, and only for what's being asked for now.
  *
  * @param {string|null} path  Route, or null to load nothing.
  * @param {Object}      query Query values.
+ * @return {Array} { loading, data, error }, and a function that asks Podgagement
+ *                 again instead of using the saved copy.
  */
 export function useApi( path, query = {} ) {
-	const [ state, setState ] = useState( { loading: !! path } );
 	const key = path && addQueryArgs( path, query );
-	useEffect( () => {
-		if ( ! key ) {
-			setState( { loading: false } );
-			return;
-		}
-		let current = true;
-		setState( { loading: true } );
-		api( key ).then(
-			( data ) => current && setState( { loading: false, data } ),
-			( error ) => current && setState( { loading: false, error } )
+	const [ answer, setAnswer ] = useState( {} );
+	const newest = useRef( 0 );
+
+	const load = ( extra ) => {
+		const id = ++newest.current;
+		const finish = ( result ) =>
+			id === newest.current && setAnswer( { key, ...result } );
+		setAnswer( {} );
+		api( key, extra ).then(
+			( data ) => finish( { data } ),
+			( error ) => finish( { error } )
 		);
+	};
+	useEffect( () => {
+		if ( key ) {
+			load();
+		}
+		// Whatever is still on its way is for something else now.
 		return () => {
-			current = false;
+			newest.current++; // eslint-disable-line react-hooks/exhaustive-deps
 		};
-	}, [ key ] );
-	return [ state, setState ];
+	}, [ key ] ); // eslint-disable-line react-hooks/exhaustive-deps
+
+	const current = !! key && answer.key === key;
+	return [
+		{
+			loading: !! key && ! current,
+			data: current ? answer.data : undefined,
+			error: current ? answer.error : undefined,
+		},
+		() => load( { fresh: true } ),
+	];
 }
 
 export const errorText = ( error ) =>

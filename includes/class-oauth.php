@@ -228,14 +228,14 @@ class OAuth {
 	 * @return string|WP_Error
 	 */
 	private static function refresh() {
+		$id      = Options::connection_id();
 		$refresh = Options::refresh_token();
 		$client  = self::connected_client();
 		if ( '' === $refresh ) {
 			return '';
 		}
 		if ( ! $client ) {
-			Options::mark_invalid( true );
-			return self::rejected();
+			return Options::mark_invalid( $id, true ) ? self::rejected() : self::bearer();
 		}
 		$tokens = self::token(
 			$client,
@@ -251,14 +251,13 @@ class OAuth {
 				self::forget_client();
 			}
 			if ( in_array( $code, array( 'podgagement_oauth_invalid_grant', 'podgagement_oauth_invalid_client' ), true ) ) {
-				Options::mark_invalid( true );
-				return self::rejected();
+				return Options::mark_invalid( $id, true ) ? self::rejected() : self::bearer();
 			}
 			// Podgagement is unreachable or busy: try again next time.
 			return $tokens;
 		}
-		Options::update_tokens( $tokens );
-		return (string) $tokens['access_token'];
+		// Someone may have reconnected while this waited. Then use that connection.
+		return Options::update_tokens( $id, $tokens ) ? (string) $tokens['access_token'] : self::bearer();
 	}
 
 	/**

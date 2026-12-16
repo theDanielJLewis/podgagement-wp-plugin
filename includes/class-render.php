@@ -263,15 +263,16 @@ class Render {
 	 * @return array{url: string, label: string}|WP_Error
 	 */
 	public static function page_link( array $options ) {
-		$labels     = array(
+		$labels = array(
 			'love'     => __( 'Rate and review', 'podgagement' ),
 			'follow'   => __( 'Follow the podcast', 'podgagement' ),
 			'feedback' => __( 'Send feedback', 'podgagement' ),
 			'sponsor'  => __( 'Sponsor the podcast', 'podgagement' ),
 		);
-		$page       = isset( $options['page'], $labels[ $options['page'] ] ) ? $options['page'] : 'love';
-		$podcast_id = Options::resolve_podcast( isset( $options['podcast'] ) ? $options['podcast'] : '' );
-		$pages      = Repository::pages( $podcast_id );
+		$page   = isset( $options['page'], $labels[ $options['page'] ] ) ? $options['page'] : 'love';
+		// Empty means the default, so a podcast that's turned off has to stay as it was asked for.
+		$asked = isset( $options['podcast'] ) ? $options['podcast'] : '';
+		$pages = Repository::pages( $asked );
 		if ( is_wp_error( $pages ) ) {
 			return $pages;
 		}
@@ -280,7 +281,7 @@ class Render {
 		}
 		$url = $pages[ $page ];
 		if ( ! empty( $options['popup'] ) && in_array( $page, array( 'love', 'feedback' ), true ) ) {
-			$url = Embeds::popup_url( $url, $page, $podcast_id );
+			$url = Embeds::popup_url( $url, $page, Options::resolve_podcast( $asked ) );
 		}
 		return array(
 			'url'   => $url,

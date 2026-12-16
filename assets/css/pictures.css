@@ -7,21 +7,21 @@
 	border-radius: 3px;
 }
 
-.podgagement-picker {
+.podgagement-widget-picker {
 	min-width: 0;
 	margin: 0;
 	padding: 0;
 	border: 0;
 }
 
-.podgagement-picker legend,
-.podgagement-picker__label {
+.podgagement-widget-picker legend,
+.podgagement-widget-picker__label {
 	display: block;
 	margin: 0 0 8px;
 	padding: 0;
 }
 
-.podgagement-picker__choices {
+.podgagement-widget-picker__choices {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, 144px), 1fr));
 	gap: 8px;
@@ -30,9 +30,9 @@
 }
 
 /* Narrow places, such as the block's settings, still fit two side by side. */
-.components-panel .podgagement-picker__choices,
-.widget-content .podgagement-picker__choices,
-.wp-block-legacy-widget__edit-form .podgagement-picker__choices {
+.components-panel .podgagement-widget-picker__choices,
+.widget-content .podgagement-widget-picker__choices,
+.wp-block-legacy-widget__edit-form .podgagement-widget-picker__choices {
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, 100px), 1fr));
 }
 

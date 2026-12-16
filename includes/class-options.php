@@ -140,12 +140,22 @@ class Options {
 	}
 
 	/**
+	 * Identifies the stored connection. Reconnecting makes a new one, even for the
+	 * same account.
+	 */
+	public static function connection_id() {
+		$connection = self::connection();
+		return isset( $connection['id'] ) ? $connection['id'] : '';
+	}
+
+	/**
 	 * Store a pasted key.
 	 *
 	 * @param string $key     The API key.
 	 * @param array  $details account, can_write.
 	 */
 	public static function save_connection( $key, array $details ) {
+		$details['id']           = wp_generate_uuid4();
 		$details['key']          = self::encrypt( $key );
 		$details['hint']         = substr( $key, 0, 10 ) . '…';
 		$details['connected_at'] = time();
@@ -161,45 +171,76 @@ class Options {
 	 * @param array $details account.
 	 */
 	public static function save_oauth( array $tokens, array $client, array $details ) {
+		$details['id']           = wp_generate_uuid4();
 		$details['source']       = 'oauth';
 		$details['client']       = array_merge( $client, array( 'client_secret' => self::encrypt( $client['client_secret'] ) ) );
-		$details['refresh']      = self::encrypt( (string) $tokens['refresh_token'] );
 		$details['connected_at'] = time();
-		update_option( self::CONNECTION, $details, false );
-		self::update_tokens( $tokens );
+		update_option( self::CONNECTION, array_merge( $details, self::token_fields( $tokens ) ), false );
 	}
 
 	/**
 	 * Store a new access token, and the refresh token if Podgagement sent one.
 	 *
-	 * @param array $tokens The token response.
+	 * @param string $id     The connection that asked for them, from connection_id().
+	 * @param array  $tokens The token response.
+	 * @return bool False if that connection was replaced or removed in the meantime.
 	 */
-	public static function update_tokens( array $tokens ) {
-		$connection = self::connection();
-		if ( empty( $connection['source'] ) || 'oauth' !== $connection['source'] ) {
-			return;
-		}
-		$connection['access']  = self::encrypt( (string) $tokens['access_token'] );
-		$connection['expires'] = time() + ( empty( $tokens['expires_in'] ) ? HOUR_IN_SECONDS : max( 60, (int) $tokens['expires_in'] ) );
-		if ( ! empty( $tokens['refresh_token'] ) ) {
-			$connection['refresh'] = self::encrypt( (string) $tokens['refresh_token'] );
-		}
-		unset( $connection['invalid'] );
-		update_option( self::CONNECTION, $connection, false );
+	public static function update_tokens( $id, array $tokens ) {
+		return self::change_connection( $id, array( 'invalid' => false ) + self::token_fields( $tokens ) );
 	}
 
 	/**
-	 * Record whether Podgagement still accepts the key.
+	 * A token response as it's stored.
 	 *
-	 * @param bool $invalid True when it was refused.
+	 * @param array $tokens The token response.
 	 */
-	public static function mark_invalid( $invalid ) {
-		$connection = self::connection();
-		if ( ! empty( $connection['invalid'] ) === $invalid ) {
-			return;
+	private static function token_fields( array $tokens ) {
+		$fields = array(
+			'access'  => self::encrypt( (string) $tokens['access_token'] ),
+			'expires' => time() + ( empty( $tokens['expires_in'] ) ? HOUR_IN_SECONDS : max( 60, (int) $tokens['expires_in'] ) ),
+		);
+		if ( ! empty( $tokens['refresh_token'] ) ) {
+			$fields['refresh'] = self::encrypt( (string) $tokens['refresh_token'] );
 		}
-		$connection['invalid'] = $invalid;
+		return $fields;
+	}
+
+	/**
+	 * Record whether Podgagement still accepts a connection.
+	 *
+	 * @param string $id      The connection that was used, from connection_id().
+	 * @param bool   $invalid True when it was refused.
+	 * @return bool False if that connection was replaced or removed in the meantime.
+	 */
+	public static function mark_invalid( $id, $invalid ) {
+		$connection = self::connection();
+		if ( self::connection_id() === $id && ! empty( $connection['invalid'] ) === $invalid ) {
+			return true;
+		}
+		return self::change_connection( $id, array( 'invalid' => $invalid ) );
+	}
+
+	/**
+	 * Change the stored connection, unless someone reconnected or disconnected
+	 * while this request waited for Podgagement.
+	 *
+	 * @param string $id      The connection to change.
+	 * @param array  $changes New values.
+	 * @return bool Whether it's still the stored connection.
+	 */
+	private static function change_connection( $id, array $changes ) {
+		// WordPress remembers options for the whole request, so read it again.
+		wp_cache_delete( self::CONNECTION, 'options' );
+		$connection = self::connection();
+		if ( ! $connection || self::connection_id() !== $id ) {
+			return false;
+		}
+		$connection = array_merge( $connection, $changes );
+		if ( empty( $connection['invalid'] ) ) {
+			unset( $connection['invalid'] );
+		}
 		update_option( self::CONNECTION, $connection, false );
+		return true;
 	}
 
 	/**

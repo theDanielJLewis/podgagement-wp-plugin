@@ -276,7 +276,7 @@ class Podgagement_OAuth_Test extends Podgagement_TestCase {
 
 	public function test_a_revoked_grant_asks_for_a_new_connection() {
 		$this->connect();
-		Options::update_tokens( $this->tokens( 'pgo_old', null, 60 ) );
+		Options::update_tokens( Options::connection_id(), $this->tokens( 'pgo_old', null, 60 ) );
 		$connection            = Options::connection();
 		$connection['expires'] = time() - 1;
 		update_option( Options::CONNECTION, $connection );
@@ -310,6 +310,61 @@ class Podgagement_OAuth_Test extends Podgagement_TestCase {
 		$this->assertSame( 'pgo_second', OAuth::bearer( true ) );
 		list( , $auth ) = $this->sent_to( '/api/oauth/token' );
 		$this->assertSame( 'Basic ' . base64_encode( 'pgc_site:pgs_secret' ), $auth );
+	}
+
+	/**
+	 * Replace the connection the way another request would: in the database, while
+	 * this request still remembers the old one.
+	 */
+	private function reconnect_elsewhere() {
+		$mine = wp_cache_get( Options::CONNECTION, 'options' );
+		Options::save_connection( 'pgk_connected_elsewhere', array( 'account' => 'Someone Else' ) );
+		$theirs = Options::connection();
+		wp_cache_set( Options::CONNECTION, $mine, 'options' );
+		return $theirs;
+	}
+
+	public function test_a_late_refresh_leaves_a_newer_connection_alone() {
+		foreach ( array(
+			array( 200, $this->tokens( 'pgo_late' ) ),
+			array( 400, array( 'error' => 'invalid_grant' ) ),
+		) as $late ) {
+			$this->answers['/api/oauth/token'] = array( 'raw' => array( 200, $this->tokens( 'pgo_first', 'pgr_refresh' ) ) );
+			$this->connect();
+			$theirs                            = null;
+			$this->answers['/api/oauth/token'] = function () use ( $late, &$theirs ) {
+				$theirs = $this->reconnect_elsewhere();
+				return array( 'raw' => $late );
+			};
+			// It carries on with the new connection.
+			$this->assertSame( 'pgk_connected_elsewhere', OAuth::bearer( true ) );
+			wp_cache_delete( Options::CONNECTION, 'options' );
+			$this->assertSame( $theirs, Options::connection() );
+		}
+	}
+
+	public function test_a_late_refresh_does_not_undo_disconnecting() {
+		$this->connect();
+		$this->answers['/api/oauth/token'] = function () {
+			$mine = wp_cache_get( Options::CONNECTION, 'options' );
+			Options::delete_connection();
+			wp_cache_set( Options::CONNECTION, $mine, 'options' );
+			return array( 'raw' => array( 200, $this->tokens( 'pgo_late' ) ) );
+		};
+		$this->assertSame( '', OAuth::bearer( true ) );
+		$this->assertFalse( Options::is_connected() );
+	}
+
+	public function test_a_late_refusal_does_not_blame_a_newer_connection() {
+		Options::save_connection( self::KEY, array() );
+		$this->answers['/podcasts'] = function () {
+			$this->reconnect_elsewhere();
+			return array( 401, 'unauthorized' );
+		};
+		$this->assertWPError( Client::get( '/podcasts' ) );
+		wp_cache_delete( Options::CONNECTION, 'options' );
+		$this->assertSame( 'Someone Else', Options::connection()['account'] );
+		$this->assertArrayNotHasKey( 'invalid', Options::connection() );
 	}
 
 	public function test_temporary_failures_keep_the_connection() {

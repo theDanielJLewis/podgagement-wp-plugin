@@ -18,7 +18,7 @@ import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import metadata from '../../blocks/widget/block.json';
 import { PodcastControl } from '../shared/controls';
-import { api, errorText, site, useApi, widgetEditorUrl } from '../shared/data';
+import { errorText, site, useApi, widgetEditorUrl } from '../shared/data';
 import { icon } from '../shared/icon';
 import { WidgetPicker } from '../shared/pictures';
 import { WidgetPreview } from '../shared/widget-preview';
@@ -27,21 +27,12 @@ import { withConnection } from './common';
 function Edit( { attributes, setAttributes } ) {
 	const { podcastId, widgetId } = attributes;
 	const podcast = podcastId || site.defaultPodcast;
-	const [ { loading, data: widgets, error }, setState ] = useApi(
-		'/widgets',
-		{ podcast }
-	);
+	const [ { loading, data: widgets, error }, reload ] = useApi( '/widgets', {
+		podcast,
+	} );
 	const [ choosing, setChoosing ] = useState( false );
 	const blockProps = useBlockProps();
 	const widget = widgets?.find( ( { id } ) => id === widgetId );
-
-	const reload = () => {
-		setState( { loading: true } );
-		api( '/widgets', { podcast, fresh: true } ).then(
-			( data ) => setState( { loading: false, data } ),
-			( problem ) => setState( { loading: false, error: problem } )
-		);
-	};
 
 	const choose = ( id ) => {
 		const chosen = widgets.find( ( item ) => item.id === id );

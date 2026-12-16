@@ -69,7 +69,11 @@ function NewPlacement( { state, busy, onAdd, onCancel } ) {
 	const podcasts = state.podcasts.filter( ( { id } ) =>
 		state.settings.podcasts.includes( id )
 	);
-	const [ podcast, setPodcast ] = useState( state.settings.default_podcast );
+	const [ picked, setPodcast ] = useState( state.settings.default_podcast );
+	// It may have been turned off above while this was open.
+	const podcast = podcasts.some( ( { id } ) => id === picked )
+		? picked
+		: state.settings.default_podcast;
 	const [ widgetId, setWidgetId ] = useState( '' );
 	const [ position, setPosition ] = useState( 'after' );
 	const [ scope, setScope ] = useState( 'type:post' );

@@ -32,14 +32,18 @@ export function Picture( { name } ) {
 export function WidgetPicker( { widgets, value, onChange } ) {
 	const label = __( 'Choose a widget', 'podgagement' );
 	return (
-		<div className="podgagement-picker" role="group" aria-label={ label }>
+		<div
+			className="podgagement-widget-picker"
+			role="group"
+			aria-label={ label }
+		>
 			<BaseControl.VisualLabel
-				className="podgagement-picker__label"
+				className="podgagement-widget-picker__label"
 				aria-hidden="true"
 			>
 				{ label }
 			</BaseControl.VisualLabel>
-			<div className="podgagement-picker__choices">
+			<div className="podgagement-widget-picker__choices">
 				{ widgets.map( ( widget ) => (
 					<button
 						key={ widget.id }

@@ -11,7 +11,6 @@ import { __ } from '@wordpress/i18n';
 import { PodcastControl } from '../shared/controls';
 import { CopyButton } from '../shared/copy';
 import {
-	api,
 	errorText,
 	site,
 	useApi,
@@ -71,17 +70,9 @@ function WidgetCard( { widget } ) {
 
 export function WidgetsScreen() {
 	const [ podcast, setPodcast ] = useState( site.defaultPodcast );
-	const [ { loading, data: widgets, error }, setState ] = useApi(
-		'/widgets',
-		{ podcast }
-	);
-	const reload = () => {
-		setState( { loading: true } );
-		api( '/widgets', { podcast, fresh: true } ).then(
-			( data ) => setState( { loading: false, data } ),
-			( problem ) => setState( { loading: false, error: problem } )
-		);
-	};
+	const [ { loading, data: widgets, error }, reload ] = useApi( '/widgets', {
+		podcast,
+	} );
 	return (
 		<div className="podgagement-stack">
 			<p className="podgagement-intro">

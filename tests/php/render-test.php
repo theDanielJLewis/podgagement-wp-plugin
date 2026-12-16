@@ -94,6 +94,8 @@ class Podgagement_Render_Test extends Podgagement_TestCase {
 			'[podgagement_reviews podcast="' . self::POD_C . '"]',
 			'[podgagement_button page="feedback"]',
 			'[podgagement_button page="sponsor"]',
+			// Turned off here, so it mustn't quietly link to the default podcast.
+			'[podgagement_button podcast="' . self::POD_C . '"]',
 			'[podgagement_widget id="nope"]',
 			'[podgagement_widget id="' . str_repeat( 'f', 24 ) . '"]',
 			'[podgagement_review]',

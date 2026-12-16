@@ -30,19 +30,22 @@ class Client {
 			return new WP_Error( 'podgagement_rate_limited', __( 'Podgagement is limiting requests from this site. Try again in a minute.', 'podgagement' ), array( 'status' => 429 ) );
 		}
 		$bearer = OAuth::bearer();
+		// Reconnecting while this waits for an answer mustn't blame the new connection.
+		$id     = Options::connection_id();
 		$result = self::send_with( $bearer, $path, $query );
 		// An access token can stop working before it expires, such as after a
 		// server change. Refresh it once and try again.
 		if ( is_wp_error( $result ) && 'podgagement_unauthorized' === $result->get_error_code() && 'oauth' === self::source() ) {
 			$bearer = OAuth::bearer( true );
+			$id     = Options::connection_id();
 			$result = self::send_with( $bearer, $path, $query );
 		}
 		if ( is_wp_error( $result ) ) {
 			if ( 'podgagement_unauthorized' === $result->get_error_code() ) {
-				Options::mark_invalid( true );
+				Options::mark_invalid( $id, true );
 			}
 		} else {
-			Options::mark_invalid( false );
+			Options::mark_invalid( $id, false );
 		}
 		return $result;
 	}
