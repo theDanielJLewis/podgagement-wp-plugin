@@ -1,0 +1,34 @@
+{
+  "name": "podgagement-wp-plugin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Podgagement for WordPress",
+  "license": "GPL-2.0-or-later",
+  "files": [
+    "podgagement.php",
+    "uninstall.php",
+    "readme.txt",
+    "assets",
+    "blocks",
+    "build",
+    "includes",
+    "src",
+    "package.json"
+  ],
+  "scripts": {
+    "build": "wp-scripts build src/editor.js src/admin.js",
+    "start": "wp-scripts start src/editor.js src/admin.js",
+    "format": "wp-scripts format src",
+    "lint:js": "wp-scripts lint-js src",
+    "lint:php": "composer lint",
+    "mock-api": "node tests/mock-api/server.mjs",
+    "env": "wp-env",
+    "test:php": "wp-env run cli --env-cwd=wp-content/plugins/podgagement vendor/bin/phpunit",
+    "zip": "npm run build && node bin/zip.mjs",
+    "check:zip": "npm run zip && wp-env run cli bash wp-content/plugins/podgagement/tests/check-zip.sh"
+  },
+  "devDependencies": {
+    "@wordpress/env": "^12.3.0",
+    "@wordpress/scripts": "^37.3.0"
+  }
+}

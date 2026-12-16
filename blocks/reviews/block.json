@@ -1,0 +1,115 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "podgagement/reviews",
+	"version": "1.0.0",
+	"title": "Podcast reviews",
+	"category": "podgagement",
+	"description": "List your podcast’s reviews, newest or highest rated first.",
+	"keywords": [
+		"podcast",
+		"testimonials",
+		"ratings",
+		"podgagement"
+	],
+	"textdomain": "podgagement",
+	"attributes": {
+		"podcastId": {
+			"type": "string",
+			"default": ""
+		},
+		"count": {
+			"type": "number",
+			"default": 6
+		},
+		"minRating": {
+			"type": "number",
+			"default": 4
+		},
+		"country": {
+			"type": "string",
+			"default": ""
+		},
+		"platform": {
+			"type": "string",
+			"default": ""
+		},
+		"tag": {
+			"type": "string",
+			"default": ""
+		},
+		"sort": {
+			"type": "string",
+			"default": "newest"
+		},
+		"layout": {
+			"type": "string",
+			"default": "grid"
+		},
+		"columns": {
+			"type": "number",
+			"default": 3
+		},
+		"maxWords": {
+			"type": "number",
+			"default": 60
+		},
+		"showRating": {
+			"type": "boolean",
+			"default": true
+		},
+		"showTitle": {
+			"type": "boolean",
+			"default": true
+		},
+		"showAuthor": {
+			"type": "boolean",
+			"default": true
+		},
+		"showCountry": {
+			"type": "boolean",
+			"default": true
+		},
+		"showPlatform": {
+			"type": "boolean",
+			"default": true
+		},
+		"showDate": {
+			"type": "boolean",
+			"default": true
+		},
+		"isExample": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"isExample": true
+		}
+	},
+	"supports": {
+		"align": [
+			"wide",
+			"full"
+		],
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true,
+			"__experimentalFontFamily": true
+		}
+	},
+	"editorScript": "podgagement-editor",
+	"style": "podgagement",
+	"editorStyle": "podgagement-pictures"
+}

@@ -1,0 +1,99 @@
+/* Pictures of widgets, and the choices that show them. For wp-admin only. */
+
+.podgagement-picture {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: 3px;
+}
+
+.podgagement-picker {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.podgagement-picker legend,
+.podgagement-picker__label {
+	display: block;
+	margin: 0 0 8px;
+	padding: 0;
+}
+
+.podgagement-picker__choices {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 144px), 1fr));
+	gap: 8px;
+	max-height: 440px;
+	overflow-y: auto;
+}
+
+/* Narrow places, such as the block's settings, still fit two side by side. */
+.components-panel .podgagement-picker__choices,
+.widget-content .podgagement-picker__choices,
+.wp-block-legacy-widget__edit-form .podgagement-picker__choices {
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 100px), 1fr));
+}
+
+.podgagement-choice.podgagement-choice {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	align-items: stretch;
+	justify-content: flex-start;
+	box-sizing: border-box;
+	width: auto;
+	min-width: 0;
+	height: auto;
+	margin: 0;
+	padding: 6px 6px 8px;
+	border: 2px solid transparent;
+	border-radius: 6px;
+	background: none;
+	color: #1d2327;
+	font: 13px/1.4 system-ui, sans-serif;
+	text-align: start;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+
+.podgagement-choice .podgagement-picture {
+	margin-bottom: 6px;
+}
+
+.podgagement-choice.podgagement-choice:hover {
+	border-color: #c3c4c7;
+	color: #1d2327;
+}
+
+.podgagement-choice.podgagement-choice[aria-pressed="true"],
+.podgagement-choice.podgagement-choice[aria-selected="true"],
+.podgagement-choice.podgagement-choice:has(:checked) {
+	border-color: var(--wp-admin-theme-color, #2271b1);
+	background: #fff;
+}
+
+.podgagement-choice.podgagement-choice:focus-visible,
+.podgagement-choice.podgagement-choice:has(:focus-visible) {
+	outline: 2px solid var(--wp-admin-theme-color, #2271b1);
+	outline-offset: -4px;
+	box-shadow: none;
+}
+
+.podgagement-choice__name {
+	font-weight: 600;
+}
+
+.podgagement-choice__kind {
+	color: #50575e;
+	font-size: 12px;
+}
+
+/* The border shows what's chosen. The button itself stays for keyboards. */
+.podgagement-choice input[type="radio"] {
+	position: absolute;
+	opacity: 0;
+}

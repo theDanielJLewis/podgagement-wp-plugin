@@ -1,0 +1,87 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "podgagement/review",
+	"version": "1.0.0",
+	"title": "Podcast review",
+	"category": "podgagement",
+	"description": "Show one review you choose.",
+	"keywords": [
+		"podcast",
+		"testimonial",
+		"quote",
+		"podgagement"
+	],
+	"textdomain": "podgagement",
+	"attributes": {
+		"podcastId": {
+			"type": "string",
+			"default": ""
+		},
+		"reviewId": {
+			"type": "string",
+			"default": ""
+		},
+		"maxWords": {
+			"type": "number",
+			"default": 0
+		},
+		"showRating": {
+			"type": "boolean",
+			"default": true
+		},
+		"showTitle": {
+			"type": "boolean",
+			"default": true
+		},
+		"showAuthor": {
+			"type": "boolean",
+			"default": true
+		},
+		"showCountry": {
+			"type": "boolean",
+			"default": true
+		},
+		"showPlatform": {
+			"type": "boolean",
+			"default": true
+		},
+		"showDate": {
+			"type": "boolean",
+			"default": true
+		},
+		"isExample": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"isExample": true
+		}
+	},
+	"supports": {
+		"align": [
+			"wide",
+			"full"
+		],
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true,
+			"__experimentalFontFamily": true
+		}
+	},
+	"editorScript": "podgagement-editor",
+	"style": "podgagement",
+	"editorStyle": "podgagement-pictures"
+}

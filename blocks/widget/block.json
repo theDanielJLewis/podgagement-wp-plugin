@@ -1,0 +1,72 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "podgagement/widget",
+	"version": "1.0.0",
+	"title": "Podgagement widget",
+	"category": "podgagement",
+	"description": "Show a widget you made in Podgagement: reviews, social proof, rankings, or a rating or feedback form.",
+	"keywords": [
+		"podcast",
+		"reviews",
+		"rankings",
+		"feedback",
+		"social proof"
+	],
+	"textdomain": "podgagement",
+	"attributes": {
+		"podcastId": {
+			"type": "string",
+			"default": ""
+		},
+		"widgetId": {
+			"type": "string",
+			"default": ""
+		},
+		"widgetType": {
+			"type": "string",
+			"default": ""
+		},
+		"mode": {
+			"type": "string",
+			"default": ""
+		},
+		"label": {
+			"type": "string",
+			"default": ""
+		},
+		"title": {
+			"type": "string",
+			"default": ""
+		},
+		"isExample": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"isExample": true
+		}
+	},
+	"supports": {
+		"align": [
+			"wide",
+			"full"
+		],
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "podgagement-editor",
+	"editorStyle": [
+		"podgagement",
+		"podgagement-pictures"
+	]
+}
