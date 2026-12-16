@@ -1,0 +1,9 @@
+node_modules/
+vendor/
+build/
+dist/
+.DS_Store
+.wp-env.override.json
+*.log
+.phpunit.result.cache
+tests/mock-api/.state.json
