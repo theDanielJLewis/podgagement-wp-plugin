@@ -33,13 +33,6 @@ class Plugin {
 	}
 
 	/**
-	 * Stop background refreshes. Settings stay, in case the plugin comes back.
-	 */
-	public static function deactivate() {
-		wp_unschedule_hook( Repository::REFRESH_HOOK );
-	}
-
-	/**
 	 * Register one of the stylesheets in assets/css. Its address changes whenever the
 	 * file does, so browsers never pair an old copy with newer HTML.
 	 *

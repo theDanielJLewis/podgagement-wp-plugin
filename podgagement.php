@@ -24,6 +24,17 @@ define( 'PODGAGEMENT_FILE', __FILE__ );
 define( 'PODGAGEMENT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PODGAGEMENT_URL', plugin_dir_url( __FILE__ ) );
 
+/**
+ * Stop background refreshes. Settings stay, in case the plugin comes back.
+ *
+ * This needs nothing else from the plugin, so it works even when a missing
+ * requirement stopped the rest from loading.
+ */
+function deactivate() {
+	wp_unschedule_hook( 'podgagement_refresh' );
+}
+register_deactivation_hook( __FILE__, __NAMESPACE__ . '\\deactivate' );
+
 require_once PODGAGEMENT_DIR . 'includes/class-requirements.php';
 // Explain what's missing instead of loading code that would fail without it.
 if ( '' !== Requirements::missing() ) {
@@ -37,5 +48,3 @@ foreach ( array( 'options', 'client', 'oauth', 'repository', 'embeds', 'reviews'
 unset( $podgagement_file );
 
 Plugin::init();
-
-register_deactivation_hook( __FILE__, array( Plugin::class, 'deactivate' ) );
