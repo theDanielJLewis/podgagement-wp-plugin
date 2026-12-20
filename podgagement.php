@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Plugin Name:       Podgagement
  * Plugin URI:        https://podgagement.com
@@ -6,8 +7,8 @@
  * Version:           1.0.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
- * Author:            Podgagement
- * Author URI:        https://podgagement.com
+ * Author:            Daniel J. Lewis
+ * Author URI:        https://theaudacitytopodcast.com/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       podgagement
@@ -17,18 +18,18 @@
 
 namespace Podgagement;
 
-defined( 'ABSPATH' ) || exit;
+defined('ABSPATH') || exit;
 
-define( 'PODGAGEMENT_VERSION', '1.0.0' );
-define( 'PODGAGEMENT_FILE', __FILE__ );
-define( 'PODGAGEMENT_DIR', plugin_dir_path( __FILE__ ) );
-define( 'PODGAGEMENT_URL', plugin_dir_url( __FILE__ ) );
+define('PODGAGEMENT_VERSION', '1.0.0');
+define('PODGAGEMENT_FILE', __FILE__);
+define('PODGAGEMENT_DIR', plugin_dir_path(__FILE__));
+define('PODGAGEMENT_URL', plugin_dir_url(__FILE__));
 
-foreach ( array( 'options', 'client', 'oauth', 'repository', 'embeds', 'reviews', 'render', 'shortcodes', 'shortcode-docs', 'shortcode-example', 'pictures', 'blocks', 'sidebar-widgets', 'placements', 'connect', 'rest', 'admin', 'plugin' ) as $podgagement_file ) {
+foreach (array('options', 'client', 'oauth', 'repository', 'embeds', 'reviews', 'render', 'shortcodes', 'shortcode-docs', 'shortcode-example', 'pictures', 'blocks', 'sidebar-widgets', 'placements', 'connect', 'rest', 'admin', 'plugin') as $podgagement_file) {
 	require_once PODGAGEMENT_DIR . "includes/class-{$podgagement_file}.php";
 }
-unset( $podgagement_file );
+unset($podgagement_file);
 
 Plugin::init();
 
-register_deactivation_hook( __FILE__, array( Plugin::class, 'deactivate' ) );
+register_deactivation_hook(__FILE__, array(Plugin::class, 'deactivate'));
