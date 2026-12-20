@@ -24,6 +24,13 @@ define( 'PODGAGEMENT_FILE', __FILE__ );
 define( 'PODGAGEMENT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PODGAGEMENT_URL', plugin_dir_url( __FILE__ ) );
 
+require_once PODGAGEMENT_DIR . 'includes/class-requirements.php';
+// Explain what's missing instead of loading code that would fail without it.
+if ( '' !== Requirements::missing() ) {
+	Requirements::explain( Requirements::missing() );
+	return;
+}
+
 foreach ( array( 'options', 'client', 'oauth', 'repository', 'embeds', 'reviews', 'render', 'shortcodes', 'shortcode-docs', 'shortcode-example', 'pictures', 'blocks', 'sidebar-widgets', 'placements', 'connect', 'rest', 'admin', 'plugin' ) as $podgagement_file ) {
 	require_once PODGAGEMENT_DIR . "includes/class-{$podgagement_file}.php";
 }
