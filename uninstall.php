@@ -7,6 +7,12 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
+// Another copy of the plugin, in another folder, is active and still uses these
+// settings. Loading this copy's classes too would also be a fatal error.
+if ( defined( 'PODGAGEMENT_FILE' ) ) {
+	return;
+}
+
 foreach ( array( 'plugin', 'options', 'oauth' ) as $podgagement_file ) {
 	require_once __DIR__ . "/includes/class-{$podgagement_file}.php";
 }
