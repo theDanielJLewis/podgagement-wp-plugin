@@ -1,0 +1,128 @@
+# Publishing a GitHub release deploys that tag to WordPress.org.
+#
+# 1. Build the zip from the tag, after checking the tag matches the plugin's version.
+# 2. Run Plugin Check on the zip, as WordPress.org will get it.
+# 3. Commit it to SVN trunk and copy trunk to tags/<version>, in one commit.
+#    Banners, icons and screenshots in .wordpress-org go to SVN assets.
+# 4. Attach the zip to the GitHub release.
+#
+# Run it by hand (Actions > Release to WordPress.org > Run workflow) to retry a
+# release, or with "dry run" to do everything except the SVN commit.
+name: Release to WordPress.org
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to deploy, such as v1.0.1
+        required: true
+      dry-run:
+        description: Build and check, but don't commit to WordPress.org
+        type: boolean
+        default: true
+
+# One deploy at a time, and never cancel one halfway through an SVN commit.
+concurrency:
+  group: wordpress-org
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SLUG: podgagement
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  build:
+    # Pre-releases stay on GitHub.
+    if: ${{ ! github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Check the tag matches the plugin's version
+        id: version
+        run: |
+          version="${TAG#v}"
+          node bin/version.mjs --check "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build the zip
+        run: npm run zip
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plugin-zip
+          path: dist/podgagement.zip
+          if-no-files-found: error
+
+  plugin-check:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      # No checkout: the repository's .wp-env.json is for development and would
+      # change the site Plugin Check runs in.
+      - uses: actions/download-artifact@v8
+        with:
+          name: plugin-zip
+
+      - run: unzip -q podgagement.zip
+
+      - uses: WordPress/plugin-check-action@v1
+        with:
+          build-dir: ./podgagement
+          slug: ${{ env.SLUG }}
+          include-experimental: true
+
+  deploy:
+    needs: [build, plugin-check]
+    runs-on: ubuntu-latest
+    # Holds the SVN secrets. Add required reviewers to it in Settings >
+    # Environments if each release should wait for approval.
+    environment:
+      name: wordpress.org
+      url: https://wordpress.org/plugins/podgagement/
+    permissions:
+      contents: write # to attach the zip to the release
+    steps:
+      # For .wordpress-org (banners, icons, screenshots).
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: plugin-zip
+          path: ${{ runner.temp }}/release
+
+      - name: Unzip the plugin
+        run: unzip -q "$RUNNER_TEMP/release/podgagement.zip" -d "$RUNNER_TEMP/release"
+
+      - uses: 10up/action-wordpress-plugin-deploy@2.3.0
+        with:
+          dry-run: ${{ inputs.dry-run || false }}
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          VERSION: ${{ needs.build.outputs.version }}
+          BUILD_DIR: ${{ runner.temp }}/release/podgagement
+
+      - name: Attach the zip to the release
+        if: ${{ ! inputs.dry-run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" "$RUNNER_TEMP/release/podgagement.zip" --clobber
