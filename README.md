@@ -27,6 +27,22 @@ To use a real API, set `PODGAGEMENT_APP_URL` in `tests/mu-plugins/podgagement-de
 | `npm run zip` | Build `dist/podgagement.zip` to install or submit |
 | `npm run check:zip` | Build the zip, then run every Plugin Check test on it. Do this before submitting |
 
+## Release
+
+Publishing a GitHub release deploys it to WordPress.org ([`release.yml`](.github/workflows/release.yml)). The workflow builds the zip from the tag, runs Plugin Check on it, commits it to SVN `trunk`, copies `trunk` to `tags/<version>`, and attaches the zip to the release. Pre-releases aren't deployed.
+
+1. On a branch, run `npm run bump 1.2.0`. It sets the version in `podgagement.php` (both places), `readme.txt`'s Stable tag, and `package.json`, and adds a `= 1.2.0 =` heading to the changelog.
+2. Write the changelog under that heading, update `Tested up to` if needed, and merge the PR.
+3. Publish a release on `master` with the tag `v1.2.0`: `gh release create v1.2.0 --target master --generate-notes`, or use GitHub's Releases page.
+
+The workflow stops before deploying if the tag doesn't match every version in the code, if `readme.txt` has no changelog notes for it, or if Plugin Check finds an error. To retry a failed deploy, or to test one without committing (dry run), run the workflow from the Actions tab with the tag.
+
+To change only `readme.txt` or the WordPress.org images between releases, merge the change, then run **Update WordPress.org readme and assets** from the Actions tab ([`wordpress-org-readme.yml`](.github/workflows/wordpress-org-readme.yml)). It won't run while `master` holds an unreleased version.
+
+**WordPress.org images** go in `.wordpress-org/` (not `assets/`, which ships in the plugin): `banner-772x250.png`, `banner-1544x500.png`, `icon-128x128.png`, `icon-256x256.png` (or `icon.svg`), and `screenshot-1.png` and so on, captioned in order by a `== Screenshots ==` section in `readme.txt`. See [How your plugin assets work](https://developer.wordpress.org/plugins/wordpress-org/plugin-assets/).
+
+**Setup, once.** Both workflows use the `wordpress.org` environment (Settings > Environments). Give it two secrets: `SVN_USERNAME`, a WordPress.org username with commit access to the plugin (case matters), and `SVN_PASSWORD`, the SVN password generated at [Account & Security](https://profiles.wordpress.org/me/profile/edit/group/3/?screen=svn-password), not the account password. Add required reviewers to the environment if a person should approve each deploy.
+
 ## How it works
 
 - **Two kinds of output.** Widgets made in Podgagement are empty elements that Podgagement's script fills in. Reviews, ratings, and buttons are HTML that WordPress renders from the API.

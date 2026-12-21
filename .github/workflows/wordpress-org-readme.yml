@@ -1,0 +1,55 @@
+# Updates readme.txt and the .wordpress-org images on WordPress.org without a
+# release, for changes like a new "Tested up to" or new screenshots.
+#
+# Run it by hand from Actions. It copies readme.txt from master into SVN trunk
+# and into the tag for the current stable version, so it refuses to run while
+# master holds a version that hasn't been released yet.
+name: Update WordPress.org readme and assets
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: wordpress-org
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: wordpress.org
+      url: https://wordpress.org/plugins/podgagement/
+    steps:
+      # Always master, whichever branch the run was started from.
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # The Stable tag must already be in SVN. A GitHub tag isn't enough: its
+      # release may have failed before reaching WordPress.org.
+      - name: Check master holds the released version
+        run: |
+          version=$(grep -m1 -oP '^Stable tag:\s*\K\S+' readme.txt)
+          node bin/version.mjs --check "$version"
+          # The plugin API lists every tag in SVN under "versions".
+          if ! curl -sf --retry 3 "https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&slug=podgagement&fields=versions" \
+            | jq -e --arg v "$version" '.versions | has($v)' >/dev/null; then
+            echo "::error::Stable tag $version isn't in WordPress.org SVN. Publish or retry the v$version release instead; it updates the readme too."
+            exit 1
+          fi
+
+      - uses: 10up/action-wordpress-plugin-asset-update@2.2.0
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: podgagement
+          # Only readme.txt and assets. Plugin files change only in releases.
+          IGNORE_OTHER_FILES: true
+          SKIP_ASSETS: ${{ hashFiles('.wordpress-org/**') == '' }}

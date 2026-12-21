@@ -25,6 +25,7 @@
     "env": "wp-env",
     "test:php": "wp-env run cli --env-cwd=wp-content/plugins/podgagement vendor/bin/phpunit",
     "zip": "npm run build && node bin/zip.mjs",
+    "bump": "node bin/version.mjs",
     "check:zip": "npm run zip && wp-env run cli bash wp-content/plugins/podgagement/tests/check-zip.sh"
   },
   "devDependencies": {
