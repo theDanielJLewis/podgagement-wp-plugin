@@ -7,11 +7,21 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-// Another copy of the plugin, in another folder, is active and still uses these
-// settings. Loading this copy's classes too would also be a fatal error.
+// Every copy of the plugin shares these settings. While another copy, in another
+// folder, is still installed, leave them for it. It may be active on only some sites
+// of a network, so look for it on disk rather than in what this request loaded. And
+// if it is loaded here, loading this copy's classes too would be a fatal error.
+$podgagement_copies = glob( WP_PLUGIN_DIR . '/*/podgagement.php' );
+$podgagement_copies = false === $podgagement_copies ? array() : $podgagement_copies;
 if ( defined( 'PODGAGEMENT_FILE' ) ) {
-	return;
+	$podgagement_copies[] = PODGAGEMENT_FILE;
 }
+foreach ( $podgagement_copies as $podgagement_copy ) {
+	if ( realpath( dirname( $podgagement_copy ) ) !== realpath( __DIR__ ) && 'podgagement' === get_file_data( $podgagement_copy, array( 'domain' => 'Text Domain' ) )['domain'] ) {
+		return;
+	}
+}
+unset( $podgagement_copies, $podgagement_copy );
 
 foreach ( array( 'plugin', 'options', 'oauth' ) as $podgagement_file ) {
 	require_once __DIR__ . "/includes/class-{$podgagement_file}.php";
