@@ -20,7 +20,9 @@ const args = process.argv.slice( 2 );
 const check = args.includes( '--check' );
 const version = args.find( ( arg ) => ! arg.startsWith( '--' ) )?.replace( /^v/, '' );
 
-if ( ! version || ! /^\d+(\.\d+){1,3}$/.test( version ) ) {
+// Three parts, as npm requires: anything else would fail after the other files
+// were already changed.
+if ( ! version || ! /^\d+\.\d+\.\d+$/.test( version ) ) {
 	fail( `Give a version like 1.2.0${ version ? `, not "${ version }"` : '' }.` );
 }
 

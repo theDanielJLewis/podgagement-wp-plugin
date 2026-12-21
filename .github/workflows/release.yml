@@ -43,6 +43,20 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
+      # A run by hand names a tag, so look up its release: only a published,
+      # full release goes to WordPress.org. Dry runs can check anything.
+      - name: Check the release can go to WordPress.org
+        if: ${{ github.event_name == 'workflow_dispatch' && ! inputs.dry-run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          kind=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease \
+            --jq 'if .isDraft then "a draft" elif .isPrerelease then "a pre-release" else "" end')
+          if [ -n "$kind" ]; then
+            echo "::error::$TAG is $kind. Only full releases go to WordPress.org."
+            exit 1
+          fi
+
       - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
