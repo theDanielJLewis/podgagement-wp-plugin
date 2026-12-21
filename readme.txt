@@ -4,7 +4,7 @@ Tags: podcast, reviews, ratings, testimonials, feedback
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -84,6 +84,16 @@ Yes. Add `define( 'PODGAGEMENT_API_KEY', 'pgk_…' );` to wp-config.php with a r
 
 No. Google doesn't show review stars for ratings a site collects about itself, so the plugin doesn't add that markup.
 
+== Screenshots ==
+
+1. Your average rating, a grid of reviews, and a button to rate the show, in your theme's style.
+2. The Podcast reviews block in the editor. Choose how many reviews, which ones, and how they look.
+3. Find any review and copy it into a post, an email, or your show notes.
+4. Every widget you made in Podgagement, ready to add with a block, a sidebar widget, or a shortcode.
+5. Examples of every shortcode, with a picture of each, ready to copy.
+6. Connect your Podgagement account and choose which podcasts this site shows.
+7. Automatic placement puts a widget on many pages at once.
+
 == External services ==
 
 This plugin connects to Podgagement, the service that holds your podcast's ratings, reviews, and widgets. It can't work without it. Nothing is sent to Podgagement until you press Connect, paste an API key, or add something from Podgagement to a page.
@@ -116,6 +126,9 @@ The plugin includes its source. `build/editor.js` and `build/admin.js` are made 
 2. `npm run build`
 
 == Changelog ==
+
+= 1.0.1 =
+* Added images and screenshots for WordPress plugin repo.
 
 = 1.0.0 =
 * First release.

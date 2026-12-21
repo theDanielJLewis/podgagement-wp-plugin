@@ -3,7 +3,7 @@
  * Plugin Name:       Podgagement
  * Plugin URI:        https://podgagement.com
  * Description:       Show your podcast's ratings, reviews, rankings, and feedback forms from Podgagement anywhere on your WordPress site.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Daniel J. Lewis
@@ -53,7 +53,7 @@ if ( defined( 'PODGAGEMENT_FILE' ) ) {
 	return;
 }
 
-define( 'PODGAGEMENT_VERSION', '1.0.0' );
+define( 'PODGAGEMENT_VERSION', '1.0.1' );
 define( 'PODGAGEMENT_FILE', __FILE__ );
 define( 'PODGAGEMENT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PODGAGEMENT_URL', plugin_dir_url( __FILE__ ) );
